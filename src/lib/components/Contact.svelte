@@ -4,13 +4,7 @@
 	import type { PlanetProps } from '../data/planets';
 	import PlanetFrame from './PlanetFrame.svelte';
 
-	let {
-		position,
-		focused = false,
-		compact = false,
-		baseScale = 1,
-		onselect
-	}: PlanetProps = $props();
+	let { position, focused = false, baseScale = 1, onselect }: PlanetProps = $props();
 
 	const radius = 0.4;
 </script>
@@ -19,7 +13,7 @@
 	id="contact"
 	{position}
 	{focused}
-	{compact}
+	showShortcut={false}
 	{baseScale}
 	{onselect}
 	from="top"
@@ -28,24 +22,14 @@
 	floatAmount={0.06}
 >
 	{#snippet children(bodyEvents)}
-		{#snippet label()}
-			<button
-				type="button"
-				class="label"
-				aria-label="View contact"
-				aria-pressed={focused}
-				onclick={bodyEvents.onclick}>Contact</button
-			>
-		{/snippet}
-
 		<T.Mesh {...bodyEvents} rotation.x={Math.PI / 8} rotation.y={Math.PI / 4}>
 			<T.OctahedronGeometry args={[radius, 0]} />
 			<T.MeshStandardMaterial color="#ffff00" toneMapped={false} />
 			<Edges color="black" />
 		</T.Mesh>
-		{#if focused}
-			<HTML center position.y={radius + 0.15} zIndexRange={[16777274, 16777274]}>
-				<div class="contact-links">
+		<HTML center position.y={radius + 0.15} zIndexRange={[16777274, 16777274]}>
+			<div class="contact-links">
+				{#if focused}
 					<div class="socials">
 						<a href="https://x.com/pasmophobia" aria-label="X">
 							<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -65,7 +49,15 @@
 							</svg>
 						</a>
 					</div>
-					{@render label()}
+				{/if}
+				<button
+					type="button"
+					class="label"
+					aria-label="View contact"
+					aria-pressed={focused}
+					onclick={bodyEvents.onclick}>Contact</button
+				>
+				{#if focused}
 					<a href="mailto:contact@pasmophobia.xyz" aria-label="Email">
 						<svg
 							viewBox="0 0 24 24"
@@ -81,13 +73,9 @@
 							<path d="m2 6 10 7 10-7" />
 						</svg>
 					</a>
-				</div>
-			</HTML>
-		{:else if !compact}
-			<HTML transform position.y={radius + 0.2} distanceFactor={1}>
-				{@render label()}
-			</HTML>
-		{/if}
+				{/if}
+			</div>
+		</HTML>
 	{/snippet}
 </PlanetFrame>
 
@@ -102,10 +90,6 @@
 
 	.socials {
 		display: flex;
-	}
-
-	.contact-links .label {
-		font-size: clamp(24px, 3.5vw, 40px);
 	}
 
 	.contact-links a {
@@ -131,21 +115,16 @@
 	}
 
 	.label {
+		grid-column: 2;
 		padding: 0;
 		border: 0;
 		background: none;
 		color: #111;
 		cursor: pointer;
 		font:
-			100 45px / 1 system-ui,
+			100 clamp(24px, 3.5vw, 40px) / 1 system-ui,
 			sans-serif;
 		white-space: nowrap;
 		user-select: none;
-	}
-
-	@media (max-width: 700px) {
-		.label {
-			font-size: 72px;
-		}
 	}
 </style>
