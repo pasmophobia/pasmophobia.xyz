@@ -19,19 +19,46 @@
 	}: {
 		focused?: PlanetId | null;
 		overview: MobileOverview;
-		onfocus?: (section: PlanetId) => void;
+		onfocus?: (section: PlanetId | null) => void;
 	} = $props();
 
 	const { size, renderer } = useThrelte();
+	let hasSurfaceHit = false;
+	let backgroundPress: PointerEvent | undefined;
 	// HTML controls handle their own clicks; only canvas events should pick 3D objects.
-	interactivity({
+	const { clickDistanceThreshold } = interactivity({
 		target: renderer.domElement,
 		filter(hits, { handlers }) {
 			// Raycasting also returns decorative children. Only pick the closest registered surface.
 			const front = hits.find((hit) => handlers.has(hit.object));
+			hasSurfaceHit = front !== undefined;
 			return front ? [front] : [];
 		}
 	});
+
+	function isBackground(target: EventTarget | null) {
+		// The canvas has already raycast the event before it bubbles to the window.
+		if (target === renderer.domElement) return !hasSurfaceHit;
+		// On mobile, the canvas is clipped below the header while focused.
+		return target === document.body || target === document.documentElement;
+	}
+
+	function handlePointerDown(event: PointerEvent) {
+		backgroundPress =
+			focused && event.button === 0 && isBackground(event.target) ? event : undefined;
+	}
+
+	function handleBackgroundClick(event: MouseEvent) {
+		const press = backgroundPress;
+		backgroundPress = undefined;
+		if (!focused || !press || !isBackground(event.target)) return;
+
+		const distance = Math.round(
+			Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY)
+		);
+		if (distance <= clickDistanceThreshold) onfocus?.(null);
+	}
+
 	const layout = $derived(getSceneLayout($size.width, overview.height || $size.height));
 	const planetComponents = { releases: Releases, about: About, gigs: Gigs, contact: Contact };
 	const focus = new Tween(
@@ -74,6 +101,8 @@
 		if (fontsReady && $size.width > 0 && $size.height > 0) ready = true;
 	});
 </script>
+
+<svelte:window onpointerdown={handlePointerDown} onclick={handleBackgroundClick} />
 
 <!-- <T.OrthographicCamera makeDefault zoom={view.zoom} position={[0, 0, 10]} /> -->
 <T.PerspectiveCamera
