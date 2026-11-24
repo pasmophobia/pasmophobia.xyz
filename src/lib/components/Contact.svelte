@@ -93,14 +93,14 @@
 <style>
 	.contact-links {
 		position: relative;
-		--menu-radius: min(230px, 48vw);
+		transform: translateY(-32px);
+		--menu-radius: min(190px, 39vw);
 	}
 
 	.contact-links a {
-		/* Offset the icon arc vertically while keeping the label anchored. */
 		position: absolute;
 		left: calc(50% + var(--menu-radius) * sin(var(--angle)));
-		top: calc(50% - 40px + var(--menu-radius) * (1 - cos(var(--angle))));
+		top: calc(50% + var(--menu-radius) * (1 - cos(var(--angle))));
 		transform: translate(-50%, -50%);
 		display: grid;
 		place-items: center;
@@ -125,7 +125,6 @@
 		background: none;
 		color: #111;
 		cursor: pointer;
-		transform: translateY(-8px);
 		font:
 			100 clamp(20px, 2.8vw, 32px) / 1 system-ui,
 			sans-serif;
