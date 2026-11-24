@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import { getCameraView, getFocusAngles } from '../scene/camera';
+	import { getCameraView, getFocusAngles, type MobileOverview } from '../scene/camera';
 	import { getSceneLayout } from '../scene/layout';
 	import { planetIds, planets, type PlanetId } from '../data/planets';
 	import Releases from './Releases.svelte';
@@ -14,9 +14,11 @@
 
 	let {
 		focused = null,
+		overview,
 		onfocus
 	}: {
 		focused?: PlanetId | null;
+		overview: MobileOverview;
 		onfocus?: (section: PlanetId) => void;
 	} = $props();
 
@@ -30,13 +32,13 @@
 			return front ? [front] : [];
 		}
 	});
-	const layout = $derived(getSceneLayout($size.width, $size.height));
+	const layout = $derived(getSceneLayout($size.width, overview.height || $size.height));
 	const planetComponents = { releases: Releases, about: About, gigs: Gigs, contact: Contact };
 	const focus = new Tween(
 		{ x: 0, y: 0, amount: 0, azimuth: 0, elevation: 0, ringView: 0, detailRadius: 2.9 },
 		{ duration: 1400, easing: cubicInOut }
 	);
-	const view = $derived(getCameraView($size.width, $size.height, focus.current));
+	const view = $derived(getCameraView($size.width, $size.height, focus.current, overview));
 	let fontsReady = $state(false);
 	let ready = $state(false);
 

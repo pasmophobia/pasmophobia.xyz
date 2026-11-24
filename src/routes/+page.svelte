@@ -1,40 +1,65 @@
 <script lang="ts">
 	import { Canvas } from '@threlte/core';
-	import { tick } from 'svelte';
-	import { innerWidth } from 'svelte/reactivity/window';
+	import { scrollY } from 'svelte/reactivity/window';
 	import Scene from '#lib/components/Scene.svelte';
 	import type { PlanetId } from '#lib/data/planets.ts';
 
 	let focused = $state<PlanetId | null>(null);
-	let overviewScroll = 0;
-	const mobile = $derived((innerWidth.current ?? Infinity) <= 700);
+	let overviewHeight = $state(0);
+	let scrollAreaHeight = $state(0);
+	const overview = {
+		get height() {
+			return overviewHeight;
+		},
+		get top() {
+			return scrollAreaHeight - overviewHeight;
+		},
+		get scroll() {
+			return scrollY.current ?? 0;
+		}
+	};
 
-	function selectSection(section: PlanetId) {
-		if (mobile && !focused) overviewScroll = window.scrollY;
-		focused = section;
+	function goBack() {
+		focused = null;
 	}
 
-	async function goBack() {
-		focused = null;
-		await tick();
-		if (mobile) window.scrollTo({ top: overviewScroll, behavior: 'instant' });
+	function revealOverviewControl(event: FocusEvent & { currentTarget: HTMLDivElement }) {
+		const control = event.target;
+		if (focused || !overviewHeight || !(control instanceof HTMLElement)) return;
+		if (!control.matches(':focus-visible')) return;
+
+		// The browser can scroll the clipped HTML layers when Tab reaches an offscreen label.
+		for (let layer = control.parentElement; layer; layer = layer.parentElement) {
+			layer.scrollTop = 0;
+			layer.scrollLeft = 0;
+			if (layer === event.currentTarget) break;
+		}
+		const { top, bottom } = control.getBoundingClientRect();
+		const height = event.currentTarget.clientHeight;
+		if (top < 0 || bottom > height) {
+			window.scrollBy({ top: (top + bottom - height) / 2, behavior: 'instant' });
+		}
 	}
 </script>
 
 <svelte:window
 	onkeydown={(event) => {
-		if (event.key === 'Escape' && focused) void goBack();
+		if (event.key === 'Escape' && focused) goBack();
 	}}
 />
 
-<header>
+<header class:focused={focused !== null}>
 	<h1>pasmophobia</h1>
 	<p>dj & producer based in Tokyo</p>
 </header>
 
-<div class="scene" class:focused={focused !== null}>
+<div class="scroll-area" bind:clientHeight={scrollAreaHeight} aria-hidden="true">
+	<div bind:clientHeight={overviewHeight}></div>
+</div>
+
+<div class="scene" class:focused={focused !== null} onfocusin={revealOverviewControl}>
 	<Canvas>
-		<Scene {focused} onfocus={selectSection} />
+		<Scene {focused} {overview} onfocus={(section) => (focused = section)} />
 	</Canvas>
 </div>
 
@@ -56,6 +81,10 @@
 		overflow: hidden;
 	}
 
+	.scroll-area {
+		display: none;
+	}
+
 	.back {
 		position: absolute;
 		bottom: 24px;
@@ -71,18 +100,30 @@
 	}
 
 	@media (max-width: 700px) {
-		.scene {
+		:global(html:has(.scene.focused)) {
+			overflow: hidden;
+		}
+		header.focused {
+			position: fixed;
+			top: 0;
+		}
+		.scroll-area {
+			/* Keep the overview's scroll range while the canvas stays fixed. */
+			position: absolute;
+			inset: 0 0 auto;
+			display: block;
 			/* Place Releases just above the viewport midpoint while keeping the scene's scale. */
-			transform: translateY(max(0px, calc(42svh - 32vw - 85px)));
-			bottom: auto;
+			padding-top: max(0px, calc(42svh - 32vw - 85px));
+			pointer-events: none;
+		}
+		.scroll-area > div {
 			height: max(100svh, calc(300vw + 100px));
+		}
+		.scene {
+			position: fixed;
 			touch-action: pan-y pinch-zoom;
 		}
 		.scene.focused {
-			position: fixed;
-			inset: 0;
-			transform: none;
-			height: 100svh;
 			clip-path: inset(110px 0 0);
 		}
 		.back {

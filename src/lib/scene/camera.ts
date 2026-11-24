@@ -12,6 +12,12 @@ export interface CameraFocus {
 	detailRadius?: number;
 }
 
+export interface MobileOverview {
+	height: number;
+	top: number;
+	scroll: number;
+}
+
 // Move outside the selected planet and look back across the unchanged layout.
 const angles: Record<PlanetId, { wide: [number, number]; narrow: [number, number] }> = {
 	releases: { wide: [-48, 7], narrow: [-32, 5] },
@@ -29,14 +35,17 @@ export function getFocusAngles(id: PlanetId, aspect: number) {
 	};
 }
 
-export function getCameraView(width: number, height: number, focus: CameraFocus) {
+export function getCameraView(
+	width: number,
+	height: number,
+	focus: CameraFocus,
+	overview: MobileOverview
+) {
 	width = Math.max(1, width);
 	height = Math.max(1, height);
-	const layout = getSceneLayout(width, height);
 	const aspect = width / height;
 	const narrow = Math.min(1, Math.max(0, (1.2 - aspect) / 0.7));
-	const fov = 45 + (25 - 5 * narrow) * focus.amount;
-	const tangent = Math.tan((fov * Math.PI) / 360);
+	const detailFov = 70 - 5 * narrow;
 	// Move closer on selection; leave room for the full gig ring on phone screens.
 	const zoomBoost = 1 + (0.25 - (width <= 700 ? 0.15 * (focus.ringView ?? 0) : 0)) * focus.amount;
 	const target = new Vector3(focus.x * 0.35, focus.y * 0.35, 0);
@@ -48,26 +57,39 @@ export function getCameraView(width: number, height: number, focus: CameraFocus)
 	const right = new Vector3(0, 1, 0).cross(back).normalize();
 	const up = back.clone().cross(right);
 	// Phone overview scrolls vertically; its scale is determined by width, not by fitting all planets.
-	// Detail views frame the selected planet, with Back returning to the same scroll position.
 	if (width <= 700) {
+		const overviewHeight = overview.height || height;
+		const layout = getSceneLayout(width, overviewHeight);
 		const pixelsPerUnit = (width - 32) / (3.7 * layout.baseScale + 0.35);
-		const overviewDistance = height / (2 * tangent * Math.max(1, pixelsPerUnit)) + 0.6;
-		const horizontal = tangent * aspect * Math.max(0.25, 1 - 32 / width);
-		const vertical = tangent * Math.max(0.25, 1 - 300 / height);
+		const overviewFocalLength = overviewHeight / (2 * Math.tan(Math.PI / 8));
+		const overviewDistance = overviewFocalLength / Math.max(1, pixelsPerUnit) + 0.6;
+		const detailTangent = Math.tan((detailFov * Math.PI) / 360);
+		const horizontal = detailTangent * aspect * Math.max(0.25, 1 - 32 / width);
+		const vertical = detailTangent * Math.max(0.25, 1 - 300 / height);
 		const detailDistance = (focus.detailRadius ?? 2.9) / Math.min(horizontal, vertical);
 		const distance =
 			(overviewDistance + (detailDistance - overviewDistance) * focus.amount) / zoomBoost;
-		target.set(focus.x, focus.y, 0).addScaledVector(up, -0.08 * distance * tangent * focus.amount);
+		const overviewTangent = height / (2 * overviewFocalLength);
+		const viewTangent = overviewTangent + (detailTangent - overviewTangent) * focus.amount;
+		// Convert the scrolled viewport's center to world space, then fly from there to the planet.
+		const centerOffset = (overviewHeight - height) / 2 + overview.top - overview.scroll;
+		const overviewY = (centerOffset * overviewDistance) / overviewFocalLength;
+		target
+			.set(focus.x, focus.y + overviewY * (1 - focus.amount), 0)
+			.addScaledVector(up, -0.08 * distance * viewTangent * focus.amount);
 		const position = target.clone().addScaledVector(back, distance);
 		return {
 			position: position.toArray() as Vector3Tuple,
 			quaternion: new Quaternion()
 				.setFromRotationMatrix(new Matrix4().lookAt(position, target, new Vector3(0, 1, 0)))
 				.toArray(),
-			fov,
+			fov: (Math.atan(viewTangent) * 360) / Math.PI,
 			zoom: pixelsPerUnit
 		};
 	}
+	const layout = getSceneLayout(width, height);
+	const fov = 45 + (detailFov - 45) * focus.amount;
+	const tangent = Math.tan((fov * Math.PI) / 360);
 	const horizontal = tangent * aspect * Math.max(0.25, 1 - 48 / width);
 	const top = tangent * Math.max(0.25, 1 - 230 / height);
 	const bottom = tangent * Math.max(0.25, 1 - 140 / height);
