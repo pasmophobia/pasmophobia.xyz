@@ -133,9 +133,9 @@
 		background: none;
 		color: #111;
 		cursor: pointer;
-		font:
-			100 clamp(20px, 2.8vw, 32px) / 1 system-ui,
-			sans-serif;
+		font-weight: 100;
+		font-size: clamp(20px, 2.8vw, 32px);
+		line-height: 1;
 		white-space: nowrap;
 		user-select: none;
 	}

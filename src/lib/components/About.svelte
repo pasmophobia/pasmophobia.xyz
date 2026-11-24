@@ -76,9 +76,9 @@
 		background: none;
 		color: white;
 		cursor: pointer;
-		font:
-			100 90px / 1 system-ui,
-			sans-serif;
+		font-weight: 100;
+		font-size: 90px;
+		line-height: 1;
 		white-space: nowrap;
 		user-select: none;
 	}

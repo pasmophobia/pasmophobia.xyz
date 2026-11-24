@@ -22,14 +22,22 @@
 	let angles = $state(letters.map((_, index) => (index - (letters.length - 1) / 2) * 0.2));
 
 	onMount(() => {
-		// HTML's distanceFactor=1 maps 400 CSS pixels to one world unit.
-		const widths = letterElements.map((element) => element.offsetWidth / 400);
-		let offset = -widths.reduce((total, width) => total + width, 0) / 2;
-		angles = widths.map((width) => {
-			const angle = (offset + width / 2) / labelRadius;
-			offset += width;
-			return angle;
-		});
+		let mounted = true;
+		const measureLetters = () => {
+			if (!mounted) return;
+			// HTML's distanceFactor=1 maps 400 CSS pixels to one world unit.
+			const widths = letterElements.map((element) => element.offsetWidth / 400);
+			let offset = -widths.reduce((total, width) => total + width, 0) / 2;
+			angles = widths.map((width) => {
+				const angle = (offset + width / 2) / labelRadius;
+				offset += width;
+				return angle;
+			});
+		};
+		void document.fonts.load('100 110px "Noto Sans"', label).then(measureLetters, measureLetters);
+		return () => {
+			mounted = false;
+		};
 	});
 </script>
 
@@ -98,9 +106,9 @@
 		border: 0;
 		background: none;
 		color: white;
-		font:
-			100 clamp(22px, 3.5vw, 42px) / 1 system-ui,
-			sans-serif;
+		font-weight: 100;
+		font-size: clamp(22px, 3.5vw, 42px);
+		line-height: 1;
 		cursor: pointer;
 	}
 	.label-letter {
@@ -110,9 +118,9 @@
 		background: none;
 		color: white;
 		cursor: pointer;
-		font:
-			100 110px / 1 system-ui,
-			sans-serif;
+		font-weight: 100;
+		font-size: 110px;
+		line-height: 1;
 		white-space: nowrap;
 		user-select: none;
 	}

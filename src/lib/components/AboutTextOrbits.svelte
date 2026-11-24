@@ -22,33 +22,41 @@
 	];
 	const textureWidth = 4096;
 	const textureHeight = 256;
+	const font = '"Noto Sans", "Noto Sans JP", sans-serif';
 	let textures = $state<CanvasTexture[]>([]);
 	let elapsed = $state(0);
 
 	onMount(() => {
-		// Wrap each full sentence onto a transparent cylinder so the text has real depth.
-		const maps = biographies.map(({ text }) => {
-			const canvas = document.createElement('canvas');
-			canvas.width = textureWidth;
-			canvas.height = textureHeight;
-			const context = canvas.getContext('2d')!;
-			const font = 'system-ui, sans-serif';
-			context.font = `100px ${font}`;
-			const fontSize = Math.min(
-				100,
-				((textureWidth - 160) / context.measureText(text).width) * 100
-			);
-			context.font = `${fontSize}px ${font}`;
-			context.fillStyle = '#111111';
-			context.textBaseline = 'middle';
-			context.fillText(text, 80, textureHeight / 2);
-			const texture = new CanvasTexture(canvas);
-			texture.colorSpace = SRGBColorSpace;
-			texture.anisotropy = 8;
-			return texture;
+		let mounted = true;
+		void Promise.allSettled(
+			biographies.map(({ text }) => document.fonts.load(`100px ${font}`, text))
+		).then(() => {
+			if (!mounted) return;
+			// Wrap each full sentence onto a transparent cylinder so the text has real depth.
+			textures = biographies.map(({ text }) => {
+				const canvas = document.createElement('canvas');
+				canvas.width = textureWidth;
+				canvas.height = textureHeight;
+				const context = canvas.getContext('2d')!;
+				context.font = `100px ${font}`;
+				const fontSize = Math.min(
+					100,
+					((textureWidth - 160) / context.measureText(text).width) * 100
+				);
+				context.font = `${fontSize}px ${font}`;
+				context.fillStyle = '#111111';
+				context.textBaseline = 'middle';
+				context.fillText(text, 80, textureHeight / 2);
+				const texture = new CanvasTexture(canvas);
+				texture.colorSpace = SRGBColorSpace;
+				texture.anisotropy = 8;
+				return texture;
+			});
 		});
-		textures = maps;
-		return () => maps.forEach((texture) => texture.dispose());
+		return () => {
+			mounted = false;
+			textures.forEach((texture) => texture.dispose());
+		};
 	});
 
 	useTask(

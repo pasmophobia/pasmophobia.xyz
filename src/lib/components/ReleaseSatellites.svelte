@@ -147,9 +147,8 @@
 		background: rgb(255 255 255 / 94%);
 		transform: translateX(-50%);
 		color: #171717;
-		font:
-			13px / 1.5 system-ui,
-			sans-serif;
+		font-size: 13px;
+		line-height: 1.5;
 		pointer-events: auto;
 	}
 	.release-details {

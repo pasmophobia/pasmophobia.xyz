@@ -10,3 +10,13 @@
 </svelte:head>
 
 {@render children()}
+
+<style>
+	:global(body) {
+		font-family: 'Noto Sans', 'Noto Sans JP', sans-serif;
+	}
+
+	:global(button) {
+		font-family: inherit;
+	}
+</style>

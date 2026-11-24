@@ -81,9 +81,9 @@
 		border-radius: 4px;
 		background: none;
 		color: #111;
-		font:
-			400 13px / 1.2 system-ui,
-			sans-serif;
+		font-weight: 400;
+		font-size: 13px;
+		line-height: 1.2;
 		white-space: nowrap;
 		cursor: pointer;
 	}
