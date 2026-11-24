@@ -22,7 +22,14 @@
 
 	const { size, renderer } = useThrelte();
 	// HTML controls handle their own clicks; only canvas events should pick 3D objects.
-	interactivity({ target: renderer.domElement });
+	interactivity({
+		target: renderer.domElement,
+		filter(hits, { handlers }) {
+			// Raycasting also returns decorative children. Only pick the closest registered surface.
+			const front = hits.find((hit) => handlers.has(hit.object));
+			return front ? [front] : [];
+		}
+	});
 	const layout = $derived(getSceneLayout($size.width, $size.height));
 	const planetComponents = { releases: Releases, about: About, gigs: Gigs, contact: Contact };
 	const focus = new Tween(

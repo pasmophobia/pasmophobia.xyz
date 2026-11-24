@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { T } from '@threlte/core';
-	import { HTML, useCursor, type IntersectionEvent } from '@threlte/extras';
+	import { HTML, useCursor } from '@threlte/extras';
 	import type { Snippet } from 'svelte';
 	import { Spring } from 'svelte/motion';
 	import type { Vector3Tuple } from 'three';
@@ -31,16 +31,23 @@
 		phase?: number;
 		floatAmount?: number;
 		upright?: boolean;
-		children: Snippet;
+		children: Snippet<[typeof bodyEvents]>;
 	} = $props();
 
 	const scale = new Spring(1);
-	const { hovering, onPointerEnter, onPointerLeave } = useCursor();
+	const { onPointerEnter, onPointerLeave } = useCursor();
+	let bodyHovered = $state(false);
+	const bodyEvents = {
+		onpointerenter: () => (bodyHovered = true),
+		onpointerleave: () => (bodyHovered = false),
+		onclick(event: { stopPropagation(): void }) {
+			event.stopPropagation();
+			bodyHovered = false;
+			onselect?.();
+		}
+	};
 	$effect(() => {
-		scale.target = focused || $hovering ? 1.5 : baseScale;
-	});
-	$effect(() => {
-		if (compact) onPointerLeave();
+		scale.target = focused || bodyHovered ? 1.5 : baseScale;
 	});
 </script>
 
@@ -48,25 +55,17 @@
 	<T.Group
 		name={`planet:${id}`}
 		scale={scale.current}
-		onclick={(event: IntersectionEvent<MouseEvent>) => {
-			event.stopPropagation();
-			onselect?.();
-		}}
 		onpointerenter={onPointerEnter}
 		onpointerleave={onPointerLeave}
 	>
-		{@render children()}
+		{@render children(bodyEvents)}
 		{#if compact && showShortcut}
 			<HTML center position={planets[id].captionPosition} zIndexRange={[16777273, 16777273]}>
 				<button
 					type="button"
 					class="shortcut"
 					aria-label={`View ${id}`}
-					onclick={(event) => {
-						event.stopPropagation();
-						onPointerLeave();
-						onselect?.();
-					}}>{planets[id].title}</button
+					onclick={bodyEvents.onclick}>{planets[id].title}</button
 				>
 			</HTML>
 		{/if}

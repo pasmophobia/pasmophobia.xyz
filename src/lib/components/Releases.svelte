@@ -26,24 +26,24 @@
 	delay={0.15}
 	phase={0.4}
 >
-	<T.Mesh rotation.x={Math.PI / 16} rotation.y={-Math.PI / 16}>
-		<T.BoxGeometry args={[1, 1, 1]} />
-		<T.MeshStandardMaterial color="#0000ff" toneMapped={false} />
-		<Edges color="black" />
-		<HTML transform position={[0, -0.35, 0.501]} distanceFactor={1}>
-			<button
-				type="button"
-				class="box-label"
-				aria-label="View releases"
-				aria-pressed={focused}
-				onclick={(event) => {
-					event.stopPropagation();
-					onselect?.();
-				}}>Releases</button
-			>
-		</HTML>
-	</T.Mesh>
-	<ReleaseSatellites />
+	{#snippet children(bodyEvents)}
+		<T.Mesh {...bodyEvents} rotation.x={Math.PI / 16} rotation.y={-Math.PI / 16}>
+			<T.BoxGeometry args={[1, 1, 1]} />
+			<T.MeshStandardMaterial color="#0000ff" toneMapped={false} />
+			<!-- Decorative lines must not intercept clicks on the surrounding covers. -->
+			<Edges color="black" raycast={() => undefined} />
+			<HTML transform position={[0, -0.35, 0.501]} distanceFactor={1}>
+				<button
+					type="button"
+					class="box-label"
+					aria-label="View releases"
+					aria-pressed={focused}
+					{...bodyEvents}>Releases</button
+				>
+			</HTML>
+		</T.Mesh>
+		<ReleaseSatellites />
+	{/snippet}
 </PlanetFrame>
 
 <style>

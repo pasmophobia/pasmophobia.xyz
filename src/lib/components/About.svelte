@@ -46,28 +46,27 @@
 	floatAmount={0.04}
 	upright
 >
-	<T.Group rotation={[0, -Math.PI / 4, 0]}>
-		<T.Group quaternion={bodyOrientation}>
-			<T.Mesh>
-				<T is={geometry} />
-				<T.MeshStandardMaterial color="#ff0000" toneMapped={false} />
-				<Edges color="black" />
-				<HTML transform position={[0, -0.27, radius / 3 + 0.001]} distanceFactor={1}>
-					<button
-						type="button"
-						class="label"
-						aria-label="View about"
-						aria-pressed={focused}
-						onclick={(event) => {
-							event.stopPropagation();
-							onselect?.();
-						}}>About</button
-					>
-				</HTML>
-			</T.Mesh>
+	{#snippet children(bodyEvents)}
+		<T.Group rotation={[0, -Math.PI / 4, 0]}>
+			<T.Group quaternion={bodyOrientation}>
+				<T.Mesh {...bodyEvents}>
+					<T is={geometry} />
+					<T.MeshStandardMaterial color="#ff0000" toneMapped={false} />
+					<Edges color="black" />
+					<HTML transform position={[0, -0.27, radius / 3 + 0.001]} distanceFactor={1}>
+						<button
+							type="button"
+							class="label"
+							aria-label="View about"
+							aria-pressed={focused}
+							{...bodyEvents}>About</button
+						>
+					</HTML>
+				</T.Mesh>
+			</T.Group>
+			<AboutTextOrbits />
 		</T.Group>
-		<AboutTextOrbits />
-	</T.Group>
+	{/snippet}
 </PlanetFrame>
 
 <style>

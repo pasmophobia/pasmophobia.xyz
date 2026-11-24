@@ -18,7 +18,7 @@
 	const labelRadius = radius + 0.002;
 	const label = 'Gigs';
 	const letters = Array.from(label);
-	const letterElements: HTMLElement[] = [];
+	let letterElements = $state<HTMLElement[]>([]);
 	let angles = $state(letters.map((_, index) => (index - (letters.length - 1) / 2) * 0.2));
 
 	onMount(() => {
@@ -45,48 +45,51 @@
 	delay={0.4}
 	phase={3.7}
 >
-	<GigRings {focused} {onselect} />
-	{#if focused}
-		<HTML center>
-			<button
-				class="focused-label"
-				type="button"
-				aria-label="View gigs"
-				aria-pressed="true"
-				onclick={onselect}>Gigs</button
-			>
-		</HTML>
-	{/if}
-	<T.Mesh rotation.x={Math.PI / 5}>
-		<T.SphereGeometry args={[radius, 96, 64]} />
-		<T.MeshStandardMaterial color="#00ff00" toneMapped={false} />
-		<Outlines color="black" thickness={0.01} />
-		{#each letters as letter, index (index)}
-			<HTML
-				transform
-				position={[Math.sin(angles[index]) * labelRadius, 0, Math.cos(angles[index]) * labelRadius]}
-				rotation.y={angles[index]}
-				distanceFactor={1}
-				pointerEvents={index === 0 && !compact && !focused ? 'auto' : 'none'}
-			>
-				<svelte:element
-					this={index === 0 ? 'button' : 'span'}
-					bind:this={letterElements[index]}
-					class="label-letter"
-					type={index === 0 ? 'button' : undefined}
-					style:visibility={compact || focused ? 'hidden' : 'visible'}
-					aria-label={index === 0 ? 'View gigs' : undefined}
-					aria-pressed={index === 0 ? focused : undefined}
-					aria-hidden={compact || focused || index > 0 ? true : undefined}
-					tabindex={index === 0 ? (compact || focused ? -1 : 0) : undefined}
-					onclick={(event: MouseEvent) => {
-						event.stopPropagation();
-						onselect?.();
-					}}>{letter}</svelte:element
+	{#snippet children(bodyEvents)}
+		<GigRings {focused} {onselect} />
+		{#if focused}
+			<HTML center>
+				<button
+					class="focused-label"
+					type="button"
+					aria-label="View gigs"
+					aria-pressed="true"
+					onclick={onselect}>Gigs</button
 				>
 			</HTML>
-		{/each}
-	</T.Mesh>
+		{/if}
+		<T.Mesh {...bodyEvents} rotation.x={Math.PI / 5}>
+			<T.SphereGeometry args={[radius, 96, 64]} />
+			<T.MeshStandardMaterial color="#00ff00" toneMapped={false} />
+			<Outlines color="black" thickness={0.01} />
+			{#each letters as letter, index (index)}
+				<HTML
+					transform
+					position={[
+						Math.sin(angles[index]) * labelRadius,
+						0,
+						Math.cos(angles[index]) * labelRadius
+					]}
+					rotation.y={angles[index]}
+					distanceFactor={1}
+					pointerEvents={!compact && !focused ? 'auto' : 'none'}
+				>
+					<svelte:element
+						this={index === 0 ? 'button' : 'span'}
+						bind:this={letterElements[index]}
+						class="label-letter"
+						type={index === 0 ? 'button' : undefined}
+						style:visibility={compact || focused ? 'hidden' : 'visible'}
+						aria-label={index === 0 ? 'View gigs' : undefined}
+						aria-pressed={index === 0 ? focused : undefined}
+						aria-hidden={compact || focused || index > 0 ? true : undefined}
+						tabindex={index === 0 ? (compact || focused ? -1 : 0) : undefined}
+						{...bodyEvents}>{letter}</svelte:element
+					>
+				</HTML>
+			{/each}
+		</T.Mesh>
+	{/snippet}
 </PlanetFrame>
 
 <style>

@@ -27,25 +27,24 @@
 	phase={5.2}
 	floatAmount={0.06}
 >
-	<T.Mesh rotation.x={Math.PI / 8} rotation.y={Math.PI / 4}>
-		<T.OctahedronGeometry args={[radius, 0]} />
-		<T.MeshStandardMaterial color="#ffff00" toneMapped={false} />
-		<Edges color="black" />
-	</T.Mesh>
-	{#if !compact}
-		<HTML transform position.y={radius + 0.2} distanceFactor={1}>
-			<button
-				type="button"
-				class="label"
-				aria-label="View contact"
-				aria-pressed={focused}
-				onclick={(event) => {
-					event.stopPropagation();
-					onselect?.();
-				}}>Contact</button
-			>
-		</HTML>
-	{/if}
+	{#snippet children(bodyEvents)}
+		<T.Mesh {...bodyEvents} rotation.x={Math.PI / 8} rotation.y={Math.PI / 4}>
+			<T.OctahedronGeometry args={[radius, 0]} />
+			<T.MeshStandardMaterial color="#ffff00" toneMapped={false} />
+			<Edges color="black" />
+		</T.Mesh>
+		{#if !compact}
+			<HTML transform position.y={radius + 0.2} distanceFactor={1}>
+				<button
+					type="button"
+					class="label"
+					aria-label="View contact"
+					aria-pressed={focused}
+					onclick={bodyEvents.onclick}>Contact</button
+				>
+			</HTML>
+		{/if}
+	{/snippet}
 </PlanetFrame>
 
 <style>
