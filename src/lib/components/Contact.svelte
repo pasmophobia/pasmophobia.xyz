@@ -53,7 +53,21 @@
 							<circle cx="18" cy="6" r="1.3" fill="currentColor" />
 						</svg>
 					</a>
-					<a class="email" href="mailto:contact@pasmophobia.xyz">contact@pasmophobia.xyz</a>
+					<a href="mailto:contact@pasmophobia.xyz" aria-label="Email">
+						<svg
+							viewBox="0 0 24 24"
+							width="24"
+							height="24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<rect x="2" y="4" width="20" height="16" rx="2" />
+							<path d="m2 6 10 7 10-7" />
+						</svg>
+					</a>
 				</div>
 			</HTML>
 		{/if}
@@ -74,22 +88,26 @@
 <style>
 	.contact-links {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
+		gap: 4px;
 		width: max-content;
+	}
+
+	.contact-links :is(a:first-child, a:last-child) {
+		margin-top: 14px;
 	}
 
 	.contact-links a {
 		display: grid;
 		place-items: center;
-		min-width: 40px;
-		min-height: 40px;
+		width: 44px;
+		height: 44px;
 		color: #111;
 	}
 
-	.email {
-		font:
-			400 clamp(13px, 1.2vw, 16px) / 1.25 system-ui,
-			sans-serif;
+	.contact-links a:focus-visible {
+		outline: 1px solid currentColor;
+		outline-offset: -4px;
 	}
 
 	.label {
