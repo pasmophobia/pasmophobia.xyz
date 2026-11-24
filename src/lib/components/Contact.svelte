@@ -37,7 +37,7 @@
 					onclick={bodyEvents.onclick}>Contact</button
 				>
 				{#if focused}
-					<a style="--angle: -62deg" href="https://x.com/pasmophobia" aria-label="X">
+					<a style="--angle: -56deg" href="https://x.com/pasmophobia" aria-label="X">
 						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
 							<path
 								fill="currentColor"
@@ -58,7 +58,7 @@
 							<circle cx="18" cy="6" r="1.3" fill="currentColor" />
 						</svg>
 					</a>
-					<a style="--angle: 62deg" href="mailto:contact@pasmophobia.xyz" aria-label="Email">
+					<a style="--angle: 50deg" href="mailto:contact@pasmophobia.xyz" aria-label="Email">
 						<svg
 							viewBox="0 0 24 24"
 							width="24"
@@ -82,7 +82,7 @@
 <style>
 	.contact-links {
 		position: relative;
-		--menu-radius: min(170px, 43vw);
+		--menu-radius: min(230px, 48vw);
 	}
 
 	.contact-links a {
