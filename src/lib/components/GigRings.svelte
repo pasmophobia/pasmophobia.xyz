@@ -155,7 +155,8 @@
 		context.textAlign = 'center';
 		context.textBaseline = 'middle';
 		for (const arc of arcs) {
-			context.font = `${arc.fontSize}px "Courier New", monospace`;
+			const highlighted = hovered === arc.gig.id || (focused && selected?.id === arc.gig.id);
+			context.font = `${highlighted ? 700 : 400} ${arc.fontSize}px "Courier New", monospace`;
 			context.fillStyle = isUpcomingGig(arc.gig, now) ? '#e22626' : '#171717';
 			for (const letter of arc.letters) {
 				if (!letter.glyph.trim()) continue;
@@ -163,9 +164,6 @@
 				context.translate(letter.x, letter.y);
 				context.rotate(letter.rotation);
 				context.fillText(letter.glyph, 0, 0);
-				if (hovered === arc.gig.id || (focused && selected?.id === arc.gig.id)) {
-					context.fillRect(-letter.width / 2, arc.fontSize * 0.56, letter.width, 1);
-				}
 				context.restore();
 			}
 		}
