@@ -37,6 +37,8 @@ export function getCameraView(width: number, height: number, focus: CameraFocus)
 	const narrow = Math.min(1, Math.max(0, (1.2 - aspect) / 0.7));
 	const fov = 45 + (25 - 5 * narrow) * focus.amount;
 	const tangent = Math.tan((fov * Math.PI) / 360);
+	// Move closer on selection; leave room for the full gig ring on phone screens.
+	const zoomBoost = 1 + (0.25 - (width <= 700 ? 0.15 * (focus.ringView ?? 0) : 0)) * focus.amount;
 	const target = new Vector3(focus.x * 0.35, focus.y * 0.35, 0);
 	const back = new Vector3(
 		Math.sin(focus.azimuth) * Math.cos(focus.elevation),
@@ -53,7 +55,8 @@ export function getCameraView(width: number, height: number, focus: CameraFocus)
 		const horizontal = tangent * aspect * Math.max(0.25, 1 - 32 / width);
 		const vertical = tangent * Math.max(0.25, 1 - 300 / height);
 		const detailDistance = (focus.detailRadius ?? 2.9) / Math.min(horizontal, vertical);
-		const distance = overviewDistance + (detailDistance - overviewDistance) * focus.amount;
+		const distance =
+			(overviewDistance + (detailDistance - overviewDistance) * focus.amount) / zoomBoost;
 		target.set(focus.x, focus.y, 0).addScaledVector(up, -0.08 * distance * tangent * focus.amount);
 		const position = target.clone().addScaledVector(back, distance);
 		return {
@@ -119,7 +122,7 @@ export function getCameraView(width: number, height: number, focus: CameraFocus)
 		// Keep the remaining planets reachable when the rings change the camera's target.
 		distance = Math.max(distance, fitDistance(target));
 	}
-	const position = target.clone().addScaledVector(back, distance);
+	const position = target.clone().addScaledVector(back, distance / zoomBoost);
 	const orientation = new Matrix4().lookAt(position, target, new Vector3(0, 1, 0));
 	return {
 		position: position.toArray() as Vector3Tuple,
