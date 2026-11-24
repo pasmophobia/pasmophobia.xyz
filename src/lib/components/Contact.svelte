@@ -1,12 +1,23 @@
 <script lang="ts">
 	import { T } from '@threlte/core';
 	import { Edges, HTML } from '@threlte/extras';
+	import { cubicInOut } from 'svelte/easing';
+	import { prefersReducedMotion, Tween } from 'svelte/motion';
 	import type { PlanetProps } from '../data/planets';
 	import PlanetFrame from './PlanetFrame.svelte';
 
 	let { position, focused = false, baseScale = 1, onselect }: PlanetProps = $props();
 
 	const radius = 0.4;
+	const restingPitch = Math.PI / 8;
+	const focusPitch = -Math.PI / 6;
+	const pitch = new Tween(restingPitch, { duration: 1400, easing: cubicInOut });
+
+	$effect(() => {
+		void pitch.set(focused ? focusPitch : restingPitch, {
+			duration: prefersReducedMotion.current ? 0 : 1400
+		});
+	});
 </script>
 
 <PlanetFrame
@@ -22,7 +33,7 @@
 	floatAmount={0.06}
 >
 	{#snippet children(bodyEvents)}
-		<T.Mesh {...bodyEvents} rotation.x={Math.PI / 8} rotation.y={Math.PI / 4}>
+		<T.Mesh {...bodyEvents} rotation.x={pitch.current} rotation.y={Math.PI / 4}>
 			<T.OctahedronGeometry args={[radius, 0]} />
 			<T.MeshStandardMaterial color="#ffff00" toneMapped={false} />
 			<Edges color="black" />
