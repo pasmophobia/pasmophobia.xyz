@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { T } from '@threlte/core';
+	import { T, useThrelte } from '@threlte/core';
 	import { HTML, Outlines } from '@threlte/extras';
-	import { onMount } from 'svelte';
 	import type { PlanetProps } from '../data/planets';
-	import PlanetFrame from './PlanetFrame.svelte';
 	import GigRings from './GigRings.svelte';
+	import MeshLabel from './MeshLabel.svelte';
+	import PlanetFrame from './PlanetFrame.svelte';
 
 	let {
 		position,
@@ -14,31 +14,10 @@
 		onselect
 	}: PlanetProps = $props();
 
+	const { size } = useThrelte();
 	const radius = 0.7;
-	const labelRadius = radius + 0.002;
-	const label = 'Gigs';
-	const letters = Array.from(label);
-	let letterElements = $state<HTMLElement[]>([]);
-	let angles = $state(letters.map((_, index) => (index - (letters.length - 1) / 2) * 0.2));
-
-	onMount(() => {
-		let mounted = true;
-		const measureLetters = () => {
-			if (!mounted) return;
-			// HTML's distanceFactor=1 maps 400 CSS pixels to one world unit.
-			const widths = letterElements.map((element) => element.offsetWidth / 400);
-			let offset = -widths.reduce((total, width) => total + width, 0) / 2;
-			angles = widths.map((width) => {
-				const angle = (offset + width / 2) / labelRadius;
-				offset += width;
-				return angle;
-			});
-		};
-		void document.fonts.load('100 110px "Noto Sans"', label).then(measureLetters, measureLetters);
-		return () => {
-			mounted = false;
-		};
-	});
+	// Keep the surface label clear of the ring that crosses the lower sphere on phones.
+	const labelPitch = $derived($size.width <= 700 ? Math.PI / 12 : Math.PI / 5);
 </script>
 
 <PlanetFrame
@@ -66,36 +45,19 @@
 				>
 			</HTML>
 		{/if}
-		<T.Mesh {...bodyEvents} rotation.x={Math.PI / 5}>
+		<T.Mesh {...bodyEvents} rotation.x={labelPitch}>
 			<T.SphereGeometry args={[radius, 96, 64]} />
 			<T.MeshStandardMaterial color="#00ff00" toneMapped={false} />
 			<Outlines color="black" thickness={0.01} />
-			{#each letters as letter, index (index)}
-				<HTML
-					transform
-					position={[
-						Math.sin(angles[index]) * labelRadius,
-						0,
-						Math.cos(angles[index]) * labelRadius
-					]}
-					rotation.y={angles[index]}
-					distanceFactor={1}
-					pointerEvents={!compact && !focused ? 'auto' : 'none'}
-				>
-					<svelte:element
-						this={index === 0 ? 'button' : 'span'}
-						bind:this={letterElements[index]}
-						class="label-letter"
-						type={index === 0 ? 'button' : undefined}
-						style:visibility={compact || focused ? 'hidden' : 'visible'}
-						aria-label={index === 0 ? 'View gigs' : undefined}
-						aria-pressed={index === 0 ? focused : undefined}
-						aria-hidden={compact || focused || index > 0 ? true : undefined}
-						tabindex={index === 0 ? (compact || focused ? -1 : 0) : undefined}
-						{...bodyEvents}>{letter}</svelte:element
-					>
-				</HTML>
-			{/each}
+			{#if !compact && !focused}
+				<MeshLabel
+					text="Gigs"
+					fontSize={110}
+					sphereRadius={radius + 0.002}
+					{focused}
+					onselect={bodyEvents.onclick}
+				/>
+			{/if}
 		</T.Mesh>
 	{/snippet}
 </PlanetFrame>
@@ -110,18 +72,5 @@
 		font-size: clamp(22px, 3.5vw, 42px);
 		line-height: 1;
 		cursor: pointer;
-	}
-	.label-letter {
-		display: block;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: white;
-		cursor: pointer;
-		font-weight: 100;
-		font-size: 110px;
-		line-height: 1;
-		white-space: nowrap;
-		user-select: none;
 	}
 </style>

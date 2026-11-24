@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { T } from '@threlte/core';
-	import { Edges, HTML } from '@threlte/extras';
+	import { Edges } from '@threlte/extras';
 	import { Quaternion, TetrahedronGeometry, Vector3 } from 'three';
 	import type { PlanetProps } from '../data/planets';
+	import MeshLabel from './MeshLabel.svelte';
 	import PlanetFrame from './PlanetFrame.svelte';
 	import AboutTextOrbits from './AboutTextOrbits.svelte';
 
@@ -53,38 +54,16 @@
 					<T is={geometry} />
 					<T.MeshStandardMaterial color="#ff0000" toneMapped={false} />
 					<Edges color="black" />
-					<HTML transform position={[0, -0.27, radius / 3 + 0.001]} distanceFactor={1}>
-						<button
-							type="button"
-							class="label"
-							aria-label="View about"
-							aria-pressed={focused}
-							{...bodyEvents}>About</button
-						>
-					</HTML>
+					<MeshLabel
+						text="About"
+						position={[0, -0.27, radius / 3 + 0.001]}
+						fontSize={90}
+						{focused}
+						onselect={bodyEvents.onclick}
+					/>
 				</T.Mesh>
 			</T.Group>
 			<AboutTextOrbits />
 		</T.Group>
 	{/snippet}
 </PlanetFrame>
-
-<style>
-	.label {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: white;
-		cursor: pointer;
-		font-weight: 100;
-		font-size: 90px;
-		line-height: 1;
-		white-space: nowrap;
-		user-select: none;
-	}
-
-	.label:focus-visible {
-		outline: 3px solid white;
-		outline-offset: 8px;
-	}
-</style>
