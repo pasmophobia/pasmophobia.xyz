@@ -33,6 +33,32 @@
 			<T.MeshStandardMaterial color="#ffff00" toneMapped={false} />
 			<Edges color="black" />
 		</T.Mesh>
+		{#if focused}
+			<HTML position={[-radius, radius, 0]} zIndexRange={[16777274, 16777274]}>
+				<div class="socials">
+					<a href="https://x.com/pasmophobia" aria-label="X">
+						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+							<path
+								fill="currentColor"
+								d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.828L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.491h2.039L6.487 3.24H4.3l13.31 17.404Z"
+							/>
+						</svg>
+					</a>
+					<a href="https://instagram.com/pasmokyouhusyo" aria-label="Instagram">
+						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+							<g fill="none" stroke="currentColor" stroke-width="2">
+								<rect x="2" y="2" width="20" height="20" rx="5.5" />
+								<circle cx="12" cy="12" r="4.7" />
+							</g>
+							<circle cx="18" cy="6" r="1.3" fill="currentColor" />
+						</svg>
+					</a>
+				</div>
+			</HTML>
+			<HTML position={[radius, radius, 0]} zIndexRange={[16777274, 16777274]}>
+				<a class="email" href="mailto:contact@pasmophobia.xyz">contact@<wbr />pasmophobia.xyz</a>
+			</HTML>
+		{/if}
 		{#if !compact}
 			<HTML transform position.y={radius + 0.2} distanceFactor={1}>
 				<button
@@ -48,6 +74,36 @@
 </PlanetFrame>
 
 <style>
+	.socials {
+		display: flex;
+		width: max-content;
+		transform: translate(-100%, -50%);
+	}
+
+	.socials a,
+	.email {
+		min-height: 40px;
+		color: #111;
+	}
+
+	.socials a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+	}
+
+	.email {
+		display: block;
+		align-content: center;
+		width: max-content;
+		max-width: 32vw;
+		transform: translateY(-50%);
+		font:
+			400 clamp(13px, 1.2vw, 16px) / 1.25 system-ui,
+			sans-serif;
+	}
+
 	.label {
 		padding: 0;
 		border: 0;
@@ -62,6 +118,11 @@
 	}
 
 	@media (max-width: 700px) {
+		.socials,
+		.email {
+			transform: translate(-50%, -50%);
+		}
+
 		.label {
 			font-size: 72px;
 		}
