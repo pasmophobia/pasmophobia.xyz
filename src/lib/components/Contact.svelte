@@ -86,10 +86,10 @@
 	}
 
 	.contact-links a {
-		/* Use the label as the top of the circle and keep the icons upright. */
+		/* Offset the icon arc vertically while keeping the label anchored. */
 		position: absolute;
 		left: calc(50% + var(--menu-radius) * sin(var(--angle)));
-		top: calc(50% + var(--menu-radius) * (1 - cos(var(--angle))));
+		top: calc(50% - 16px + var(--menu-radius) * (1 - cos(var(--angle))));
 		transform: translate(-50%, -50%);
 		display: grid;
 		place-items: center;
