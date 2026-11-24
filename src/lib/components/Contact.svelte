@@ -93,18 +93,18 @@
 		transform: translate(-50%, -50%);
 		display: grid;
 		place-items: center;
-		box-sizing: border-box;
 		width: 52px;
 		height: 44px;
-		border: 1px solid currentColor;
-		border-radius: 999px;
-		background: white;
 		color: #111;
 	}
 
-	.contact-links a:is(:hover, :focus-visible) {
-		background: #111;
-		color: white;
+	.contact-links a:hover svg {
+		transform: scale(1.1);
+	}
+
+	.contact-links :is(a, button):focus-visible {
+		outline: 2px solid transparent;
+		box-shadow: 0 2px currentColor;
 	}
 
 	.label {
