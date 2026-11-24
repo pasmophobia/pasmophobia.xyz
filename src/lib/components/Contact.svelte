@@ -114,6 +114,15 @@
 		width: 44px;
 		height: 44px;
 		color: #111;
+		transform: translateY(32px);
+	}
+
+	.socials a:last-child {
+		transform: translateY(11px);
+	}
+
+	.contact-links > a {
+		justify-self: end;
 	}
 
 	.contact-links a:focus-visible {
