@@ -108,13 +108,15 @@
 	}
 
 	.label {
+		min-height: 24px;
 		padding: 0;
 		border: 0;
 		background: none;
 		color: #111;
 		cursor: pointer;
+		transform: translateY(-8px);
 		font:
-			100 clamp(24px, 3.5vw, 40px) / 1 system-ui,
+			100 clamp(20px, 2.8vw, 32px) / 1 system-ui,
 			sans-serif;
 		white-space: nowrap;
 		user-select: none;
