@@ -42,7 +42,7 @@
 				>
 			</HTML>
 		</T.Mesh>
-		<ReleaseSatellites />
+		<ReleaseSatellites {focused} {onselect} />
 	{/snippet}
 </PlanetFrame>
 
