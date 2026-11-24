@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { T, useTask, useThrelte } from '@threlte/core';
+	import { T } from '@threlte/core';
 	import { Edges, HTML } from '@threlte/extras';
-	import { cubicInOut } from 'svelte/easing';
-	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import { Group, Quaternion, TetrahedronGeometry, Vector3 } from 'three';
+	import { Quaternion, TetrahedronGeometry, Vector3 } from 'three';
 	import type { PlanetProps } from '../data/planets';
 	import PlanetFrame from './PlanetFrame.svelte';
 	import AboutTextOrbits from './AboutTextOrbits.svelte';
@@ -32,38 +30,6 @@
 	const bodyOrientation = new Quaternion()
 		.setFromUnitVectors(apex.normalize(), new Vector3(0, 1, 0))
 		.toArray();
-
-	const { camera, invalidate } = useThrelte();
-	const tiltPivot = new Group();
-	const tilt = new Tween(0, { duration: 1400, easing: cubicInOut });
-	const cameraPosition = new Vector3();
-	const tiltAxis = new Vector3();
-	const tiltRotation = new Quaternion();
-
-	$effect(() => {
-		void tilt.set(focused ? Math.PI / 18 : 0, {
-			duration: prefersReducedMotion.current ? 0 : 1400
-		});
-	});
-
-	useTask(
-		() => {
-			tiltRotation.identity();
-			if (tilt.current && tiltPivot.parent) {
-				// Tip local up toward the camera's horizontal direction.
-				camera.current.getWorldPosition(cameraPosition);
-				tiltPivot.parent.worldToLocal(cameraPosition);
-				tiltAxis.set(cameraPosition.z, 0, -cameraPosition.x);
-				if (tiltAxis.lengthSq() > 0) {
-					tiltRotation.setFromAxisAngle(tiltAxis.normalize(), tilt.current);
-				}
-			}
-			if (tiltPivot.quaternion.equals(tiltRotation)) return;
-			tiltPivot.quaternion.copy(tiltRotation);
-			invalidate();
-		},
-		{ autoInvalidate: false }
-	);
 </script>
 
 <PlanetFrame
@@ -82,8 +48,8 @@
 >
 	{#snippet children(bodyEvents)}
 		<T.Group rotation={[0, -Math.PI / 4, 0]}>
-			<T is={tiltPivot}>
-				<T.Mesh {...bodyEvents} quaternion={bodyOrientation}>
+			<T.Group quaternion={bodyOrientation}>
+				<T.Mesh {...bodyEvents}>
 					<T is={geometry} />
 					<T.MeshStandardMaterial color="#ff0000" toneMapped={false} />
 					<Edges color="black" />
@@ -97,7 +63,7 @@
 						>
 					</HTML>
 				</T.Mesh>
-			</T>
+			</T.Group>
 			<AboutTextOrbits />
 		</T.Group>
 	{/snippet}
