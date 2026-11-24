@@ -58,7 +58,7 @@
 					<MeshLabel
 						text="About"
 						position={[0, -0.27, radius / 3 + 0.001]}
-						fontSize={$size.width <= 700 ? 100 : 90}
+						fontSize={$size.width <= 700 ? 125 : 90}
 						{focused}
 						onselect={bodyEvents.onclick}
 					/>
