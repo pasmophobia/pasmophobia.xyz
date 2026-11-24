@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { T } from '@threlte/core';
+	import { T, useThrelte } from '@threlte/core';
 	import { Edges } from '@threlte/extras';
 	import { Quaternion, TetrahedronGeometry, Vector3 } from 'three';
 	import type { PlanetProps } from '../data/planets';
@@ -15,6 +15,7 @@
 		onselect
 	}: PlanetProps = $props();
 
+	const { size } = useThrelte();
 	const radius = 0.9;
 	// Orient the geometry before Edges reads it: face +Z, tip pointing up.
 	const geometry = new TetrahedronGeometry(radius, 0)
@@ -57,7 +58,7 @@
 					<MeshLabel
 						text="About"
 						position={[0, -0.27, radius / 3 + 0.001]}
-						fontSize={90}
+						fontSize={$size.width <= 700 ? 100 : 90}
 						{focused}
 						onselect={bodyEvents.onclick}
 					/>

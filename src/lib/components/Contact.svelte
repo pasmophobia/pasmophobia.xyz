@@ -139,4 +139,10 @@
 		white-space: nowrap;
 		user-select: none;
 	}
+
+	@media (max-width: 700px) {
+		.label {
+			font-size: 22px;
+		}
+	}
 </style>
