@@ -28,6 +28,7 @@
 	const pixelsPerUnit = 400;
 	const outerRadius = 1.82;
 	const diameter = outerRadius * pixelsPerUnit * 2;
+	const ringFont = '"JetBrains Mono", "Noto Sans JP", monospace';
 	const view = new Tween(0, { duration: 1400, easing: cubicInOut });
 	const group = new Group();
 	const spin = new Group();
@@ -156,7 +157,7 @@
 		context.textBaseline = 'middle';
 		for (const arc of arcs) {
 			const highlighted = hovered === arc.gig.id || (focused && selected?.id === arc.gig.id);
-			context.font = `${highlighted ? 700 : 400} ${arc.fontSize}px "Courier New", monospace`;
+			context.font = `${highlighted ? 700 : 400} ${arc.fontSize}px ${ringFont}`;
 			context.fillStyle = isUpcomingGig(arc.gig, now) ? '#e22626' : '#171717';
 			for (const letter of arc.letters) {
 				if (!letter.glyph.trim()) continue;
@@ -173,13 +174,17 @@
 	onMount(() => {
 		let mounted = true;
 		let texture: CanvasTexture | undefined;
-		void document.fonts.ready.then(() => {
+		const characters = [...new Set(gigs.flatMap((gig) => Array.from(gigLabel(gig))))];
+		const sample = characters.join('');
+		void Promise.allSettled([
+			document.fonts.load(`400 32px ${ringFont}`, sample),
+			document.fonts.load(`700 32px ${ringFont}`, sample)
+		]).then(() => {
 			if (!mounted) return;
 			const canvas = document.createElement('canvas');
 			canvas.width = canvas.height = 2048;
 			const context = canvas.getContext('2d')!;
-			context.font = '32px "Courier New", monospace';
-			const characters = [...new Set(gigs.flatMap((gig) => Array.from(gigLabel(gig))))];
+			context.font = `32px ${ringFont}`;
 			measuredWidths = Object.fromEntries(
 				characters.map((character) => [character, context.measureText(character).width])
 			);
