@@ -10,7 +10,7 @@
 
 	const radius = 0.4;
 	const restingPitch = Math.PI / 8;
-	const focusPitch = -Math.PI / 6;
+	const focusPitch = -Math.PI / 12;
 	const pitch = new Tween(restingPitch, { duration: 1400, easing: cubicInOut });
 
 	$effect(() => {
