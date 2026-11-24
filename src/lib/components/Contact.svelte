@@ -48,7 +48,13 @@
 					onclick={bodyEvents.onclick}>Contact</button
 				>
 				{#if focused}
-					<a style="--angle: -56deg" href="https://x.com/pasmophobia" aria-label="X">
+					<a
+						style="--angle: -56deg"
+						href="https://x.com/pasmophobia"
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="X"
+					>
 						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
 							<path
 								fill="currentColor"
@@ -59,6 +65,8 @@
 					<a
 						style="--angle: -34deg"
 						href="https://instagram.com/pasmokyouhusyo"
+						target="_blank"
+						rel="noopener noreferrer"
 						aria-label="Instagram"
 					>
 						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
