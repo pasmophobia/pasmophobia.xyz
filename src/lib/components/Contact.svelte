@@ -29,27 +29,6 @@
 		</T.Mesh>
 		<HTML center position.y={radius + 0.15} zIndexRange={[16777274, 16777274]}>
 			<div class="contact-links">
-				{#if focused}
-					<div class="socials">
-						<a href="https://x.com/pasmophobia" aria-label="X">
-							<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-								<path
-									fill="currentColor"
-									d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.828L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.491h2.039L6.487 3.24H4.3l13.31 17.404Z"
-								/>
-							</svg>
-						</a>
-						<a href="https://instagram.com/pasmokyouhusyo" aria-label="Instagram">
-							<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-								<g fill="none" stroke="currentColor" stroke-width="2">
-									<rect x="2" y="2" width="20" height="20" rx="5.5" />
-									<circle cx="12" cy="12" r="4.7" />
-								</g>
-								<circle cx="18" cy="6" r="1.3" fill="currentColor" />
-							</svg>
-						</a>
-					</div>
-				{/if}
 				<button
 					type="button"
 					class="label"
@@ -58,7 +37,28 @@
 					onclick={bodyEvents.onclick}>Contact</button
 				>
 				{#if focused}
-					<a href="mailto:contact@pasmophobia.xyz" aria-label="Email">
+					<a style="--angle: -62deg" href="https://x.com/pasmophobia" aria-label="X">
+						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+							<path
+								fill="currentColor"
+								d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.828L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.491h2.039L6.487 3.24H4.3l13.31 17.404Z"
+							/>
+						</svg>
+					</a>
+					<a
+						style="--angle: -34deg"
+						href="https://instagram.com/pasmokyouhusyo"
+						aria-label="Instagram"
+					>
+						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+							<g fill="none" stroke="currentColor" stroke-width="2">
+								<rect x="2" y="2" width="20" height="20" rx="5.5" />
+								<circle cx="12" cy="12" r="4.7" />
+							</g>
+							<circle cx="18" cy="6" r="1.3" fill="currentColor" />
+						</svg>
+					</a>
+					<a style="--angle: 62deg" href="mailto:contact@pasmophobia.xyz" aria-label="Email">
 						<svg
 							viewBox="0 0 24 24"
 							width="24"
@@ -81,41 +81,33 @@
 
 <style>
 	.contact-links {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: center;
-		column-gap: 8px;
-		width: max-content;
-	}
-
-	.socials {
-		display: flex;
+		position: relative;
+		--menu-radius: min(170px, 43vw);
 	}
 
 	.contact-links a {
+		/* Use the label as the top of the circle and keep the icons upright. */
+		position: absolute;
+		left: calc(50% + var(--menu-radius) * sin(var(--angle)));
+		top: calc(50% + var(--menu-radius) * (1 - cos(var(--angle))));
+		transform: translate(-50%, -50%);
 		display: grid;
 		place-items: center;
-		width: 44px;
+		box-sizing: border-box;
+		width: 52px;
 		height: 44px;
+		border: 1px solid currentColor;
+		border-radius: 999px;
+		background: white;
 		color: #111;
-		transform: translateY(32px);
 	}
 
-	.socials a:last-child {
-		transform: translateY(11px);
-	}
-
-	.contact-links > a {
-		justify-self: end;
-	}
-
-	.contact-links a:focus-visible {
-		outline: 1px solid currentColor;
-		outline-offset: -4px;
+	.contact-links a:is(:hover, :focus-visible) {
+		background: #111;
+		color: white;
 	}
 
 	.label {
-		grid-column: 2;
 		padding: 0;
 		border: 0;
 		background: none;
