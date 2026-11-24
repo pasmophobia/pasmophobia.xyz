@@ -34,8 +34,8 @@
 			<Edges color="black" />
 		</T.Mesh>
 		{#if focused}
-			<HTML position={[-radius, radius, 0]} zIndexRange={[16777274, 16777274]}>
-				<div class="socials">
+			<HTML center position.y={radius} zIndexRange={[16777274, 16777274]}>
+				<div class="contact-links">
 					<a href="https://x.com/pasmophobia" aria-label="X">
 						<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
 							<path
@@ -53,14 +53,12 @@
 							<circle cx="18" cy="6" r="1.3" fill="currentColor" />
 						</svg>
 					</a>
+					<a class="email" href="mailto:contact@pasmophobia.xyz">contact@pasmophobia.xyz</a>
 				</div>
-			</HTML>
-			<HTML position={[radius, radius, 0]} zIndexRange={[16777274, 16777274]}>
-				<a class="email" href="mailto:contact@pasmophobia.xyz">contact@<wbr />pasmophobia.xyz</a>
 			</HTML>
 		{/if}
 		{#if !compact}
-			<HTML transform position.y={radius + 0.2} distanceFactor={1}>
+			<HTML transform position.y={radius + (focused ? 0.35 : 0.2)} distanceFactor={1}>
 				<button
 					type="button"
 					class="label"
@@ -74,31 +72,21 @@
 </PlanetFrame>
 
 <style>
-	.socials {
+	.contact-links {
 		display: flex;
+		align-items: center;
 		width: max-content;
-		transform: translate(-100%, -50%);
 	}
 
-	.socials a,
-	.email {
+	.contact-links a {
+		display: grid;
+		place-items: center;
+		min-width: 40px;
 		min-height: 40px;
 		color: #111;
 	}
 
-	.socials a {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 40px;
-	}
-
 	.email {
-		display: block;
-		align-content: center;
-		width: max-content;
-		max-width: 32vw;
-		transform: translateY(-50%);
 		font:
 			400 clamp(13px, 1.2vw, 16px) / 1.25 system-ui,
 			sans-serif;
@@ -118,11 +106,6 @@
 	}
 
 	@media (max-width: 700px) {
-		.socials,
-		.email {
-			transform: translate(-50%, -50%);
-		}
-
 		.label {
 			font-size: 72px;
 		}
