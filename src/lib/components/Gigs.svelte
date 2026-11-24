@@ -68,7 +68,7 @@
 		border: 0;
 		background: none;
 		color: white;
-		font-weight: 100;
+		font-weight: 200;
 		font-size: clamp(22px, 3.5vw, 42px);
 		line-height: 1;
 		cursor: pointer;

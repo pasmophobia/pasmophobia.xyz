@@ -28,7 +28,7 @@
 	$effect(() => {
 		const value = text;
 		const fontFamily = getComputedStyle(document.body).fontFamily;
-		const font = `100 ${textureFontSize}px ${fontFamily}`;
+		const font = `200 ${textureFontSize}px ${fontFamily}`;
 		let active = true;
 		let map: CanvasTexture | undefined;
 
