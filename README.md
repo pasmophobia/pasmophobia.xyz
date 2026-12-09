@@ -57,6 +57,6 @@ You can preview the production build with `npm run preview`.
 
 ## Deploying to Cloudflare Workers
 
-Install dependencies with `bun install --frozen-lockfile`. Run `bun run preview` to build and preview the site in the local Workers runtime.
+With a supported Node.js version installed, install dependencies with `bun install --frozen-lockfile`. Run `bun run preview` to build and preview the site locally.
 
-Run `bunx wrangler login` to authenticate, then `bun run deploy` to build and publish the `pasmophobia-xyz` Worker. To serve it on `pasmophobia.xyz`, add the domain under **Settings → Domains & Routes** in the Worker dashboard.
+Run `npx cf auth login` to authenticate, then `bun run deploy` to prerender the site and publish the `pasmophobia-xyz` Worker with static assets. To serve it on `pasmophobia.xyz`, add the domain under **Settings → Domains & Routes** in the Worker dashboard.
