@@ -68,7 +68,18 @@
 	<button class="back" type="button" onclick={goBack}> ← Back </button>
 {/if}
 
+<small class="copyright">(c) 2026 pasmophobia</small>
+
 <style>
+	.copyright {
+		position: fixed;
+		right: max(12px, env(safe-area-inset-right));
+		bottom: max(12px, env(safe-area-inset-bottom));
+		z-index: 1;
+		font-size: 11px;
+		pointer-events: none;
+	}
+
 	header {
 		position: relative;
 		z-index: 1;
