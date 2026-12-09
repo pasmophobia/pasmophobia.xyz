@@ -54,3 +54,9 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Deploying to Cloudflare Workers
+
+Install dependencies with `bun install --frozen-lockfile`. Run `bun run preview` to build and preview the site in the local Workers runtime.
+
+Run `bunx wrangler login` to authenticate, then `bun run deploy` to build and publish the `pasmophobia-xyz` Worker. To serve it on `pasmophobia.xyz`, add the domain under **Settings → Domains & Routes** in the Worker dashboard.
