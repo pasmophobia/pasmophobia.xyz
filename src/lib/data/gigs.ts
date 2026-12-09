@@ -6,6 +6,7 @@ export interface Gig {
 	date: string;
 	start?: string;
 	end?: string;
+	links?: { label: string; url: string }[];
 }
 
 export const gigs: Gig[] = [

@@ -260,6 +260,14 @@
 				<time datetime={activeGig.date}>{activeGig.date}</time>{#if activeGig.start}
 					· {activeGig.start}–{activeGig.end}{/if} <span class="timezone">JST</span>
 			</p>
+			{#if activeGig.links?.length}
+				<div class="gig-links">
+					{#each activeGig.links as link (link)}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Gig URLs are external. -->
+						<a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+					{/each}
+				</div>
+			{/if}
 			<p class="legend">
 				{activeIndex + 1} / {gigs.length} · <span></span> Upcoming <span class="past"></span> Past
 			</p>
@@ -318,6 +326,23 @@
 	}
 	.reading-panel strong {
 		font-weight: 500;
+	}
+	.gig-links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		column-gap: 12px;
+	}
+	.gig-links a {
+		padding: 4px 0;
+		color: #0000ff;
+		text-underline-offset: 3px;
+		overflow-wrap: anywhere;
+		pointer-events: auto;
+	}
+	.gig-links a:focus-visible {
+		outline: 2px solid #0000ff;
+		outline-offset: 2px;
 	}
 	.timezone {
 		font-size: 10px;
