@@ -59,4 +59,4 @@ You can preview the production build with `npm run preview`.
 
 With a supported Node.js version installed, install dependencies with `bun install --frozen-lockfile`. Run `bun run preview` to build and preview the site locally.
 
-Run `npx cf auth login` to authenticate, then `bun run deploy` to prerender the site and publish the `pasmophobia-xyz` Worker with static assets. To serve it on `pasmophobia.xyz`, add the domain under **Settings → Domains & Routes** in the Worker dashboard.
+Run `npx cf auth login` to authenticate, then `bun run deploy` to prerender the site and publish the `pasmophobia-xyz` Worker with static assets. The deployment attaches `pasmophobia.xyz` as a custom domain. Use the Cloudflare account that owns that zone.
