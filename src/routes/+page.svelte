@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { Canvas } from '@threlte/core';
-	import { devicePixelRatio, scrollY } from 'svelte/reactivity/window';
+	import { scrollY } from 'svelte/reactivity/window';
 	import Scene from '#lib/components/Scene.svelte';
 	import { createRenderer } from '#lib/scene/renderer.ts';
 	import type { PlanetId } from '#lib/data/planets.ts';
 
-	const supersamplingScale = 2;
 	let focused = $state<PlanetId | null>(null);
 	let overviewHeight = $state(0);
 	let scrollAreaHeight = $state(0);
@@ -60,7 +59,7 @@
 </div>
 
 <div class="scene" class:focused={focused !== null} onfocusin={revealOverviewControl}>
-	<Canvas {createRenderer} dpr={(devicePixelRatio.current ?? 1) * supersamplingScale}>
+	<Canvas {createRenderer}>
 		<Scene {focused} {overview} onfocus={(section) => (focused = section)} />
 	</Canvas>
 </div>
