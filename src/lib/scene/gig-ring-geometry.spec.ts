@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { BoxGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three';
 import { createGigRingGeometry } from './gig-ring-geometry';
 
+const atlas = {
+	width: 256,
+	height: 512,
+	glyphSize: 64,
+	glyphs: new Map([
+		['A', { x: 64, y: 64, advance: 0.6 }],
+		['茶', { x: 192, y: 64, advance: 1 }]
+	])
+};
+
 function makeLetter() {
 	return new Mesh(
 		createGigRingGeometry(
@@ -11,7 +21,8 @@ function makeLetter() {
 			],
 			32,
 			1456,
-			400
+			400,
+			atlas
 		),
 		new MeshBasicMaterial({ side: DoubleSide })
 	);
@@ -51,13 +62,17 @@ describe('3D gig ring picking', () => {
 			[{ glyph: '茶', x: 728, y: 328, rotation: Math.PI / 3, width: 32 }],
 			32,
 			1456,
-			400
+			400,
+			atlas
 		);
 		const letter = new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide }));
 		const ray = new Raycaster(new Vector3(0, 1, 5), new Vector3(0, 0, -1));
 		const hit = ray.intersectObject(letter)[0];
-		expect(hit.uv?.x).toBeCloseTo(0.5);
-		expect(hit.uv?.y).toBeCloseTo(1 - 328 / 1456);
+		expect(hit.uv?.x).toBeCloseTo(192 / 256);
+		expect(hit.uv?.y).toBeCloseTo(1 - 64 / 512);
+		const uv = geometry.getAttribute('uv');
+		expect(uv.getX(0)).toBeCloseTo((192 - 34) / 256);
+		expect(uv.getY(0)).toBeCloseTo(1 - (64 - 64 * 0.68) / 512);
 		geometry.dispose();
 		letter.material.dispose();
 	});

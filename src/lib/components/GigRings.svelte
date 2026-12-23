@@ -4,16 +4,9 @@
 	import { onMount } from 'svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import {
-		CanvasTexture,
-		DoubleSide,
-		Euler,
-		Group,
-		Quaternion,
-		SRGBColorSpace,
-		type BufferGeometry
-	} from 'three';
+	import { DoubleSide, Euler, Group, Quaternion, type BufferGeometry } from 'three';
 	import { gigs, gigLabel, isUpcomingGig, type Gig } from '../data/gigs';
+	import { createGigRingAtlas, type GigRingAtlas } from '../scene/gig-ring-atlas';
 	import { createGigRingGeometry } from '../scene/gig-ring-geometry';
 
 	let {
@@ -36,16 +29,13 @@
 	const inclined = new Quaternion().setFromEuler(new Euler(-Math.PI * 0.36, 0, -0.12));
 	const parentRotation = new Quaternion();
 	const overhead = new Quaternion();
-	let atlas = $state.raw<{ context: CanvasRenderingContext2D; texture: CanvasTexture } | null>(
-		null
-	);
+	let atlas = $state.raw<GigRingAtlas>();
 	let ringMeshes = $state.raw<{ gig: Gig; geometry: BufferGeometry }[]>([]);
 	let hovered = $state<string | null>(null);
 	let now = $state(Date.now());
 	let selected = $state<Gig | null>(null);
 	const activeGig = $derived(selected ?? gigs[0]);
 	const activeIndex = $derived(gigs.findIndex((gig) => gig.id === activeGig.id));
-	let measuredWidths = $state<Record<string, number>>({});
 
 	// Stable randomness keeps the arrangement from jumping when selection or dates change.
 	function scatter(seed: string) {
@@ -58,20 +48,19 @@
 	}
 
 	const arcs = $derived.by(() => {
+		if (!atlas) return [];
+		const { glyphs } = atlas;
 		const fontSize = $size.width <= 700 ? 48 : 32;
-		const fontScale = fontSize / 32;
-		const tracking = -0.8 * fontScale;
+		const tracking = -0.025 * fontSize;
 		const remaining = gigs
 			.map((gig) => {
-				const glyphs = Array.from(gigLabel(gig));
-				const widths = glyphs.map(
-					(glyph) =>
-						(measuredWidths[glyph] ?? (glyph.charCodeAt(0) > 255 ? 32 : 19.2)) * fontScale +
-						tracking
+				const characters = Array.from(gigLabel(gig));
+				const widths = characters.map(
+					(character) => glyphs.get(character)!.advance * fontSize + tracking
 				);
 				return {
 					gig,
-					glyphs,
+					characters,
 					widths,
 					width: widths.reduce((sum, width) => sum + width, 0),
 					gap: 18 + scatter(`${gig.id}:gap`) * 12
@@ -100,7 +89,7 @@
 				const sweep = width / radius;
 				const reverse = Math.sin(arcStart + sweep / 2) > 0;
 				let offset = 0;
-				const letters = entry.glyphs.map((glyph, letterIndex) => {
+				const letters = entry.characters.map((glyph, letterIndex) => {
 					const distance = offset + (entry.widths[letterIndex] * scale) / 2;
 					offset += entry.widths[letterIndex] * scale;
 					const angle = arcStart + (reverse ? width - distance : distance) / radius;
@@ -139,41 +128,24 @@
 	});
 
 	$effect(() => {
+		const currentAtlas = atlas;
+		if (!currentAtlas) return;
 		const meshes = arcs.map((arc) => ({
 			gig: arc.gig,
-			geometry: createGigRingGeometry(arc.letters, arc.fontSize, diameter, pixelsPerUnit)
+			geometry: createGigRingGeometry(
+				arc.letters,
+				arc.fontSize,
+				diameter,
+				pixelsPerUnit,
+				currentAtlas
+			)
 		}));
 		ringMeshes = meshes;
 		return () => meshes.forEach(({ geometry }) => geometry.dispose());
 	});
 
-	$effect(() => {
-		if (!atlas) return;
-		const { context, texture } = atlas;
-		const resolution = context.canvas.width / diameter;
-		context.setTransform(resolution, 0, 0, resolution, 0, 0);
-		context.clearRect(0, 0, diameter, diameter);
-		context.textAlign = 'center';
-		context.textBaseline = 'middle';
-		for (const arc of arcs) {
-			const highlighted = hovered === arc.gig.id || (focused && selected?.id === arc.gig.id);
-			context.font = `${highlighted ? 700 : 400} ${arc.fontSize}px ${ringFont}`;
-			context.fillStyle = isUpcomingGig(arc.gig, now) ? '#e22626' : '#171717';
-			for (const letter of arc.letters) {
-				if (!letter.glyph.trim()) continue;
-				context.save();
-				context.translate(letter.x, letter.y);
-				context.rotate(letter.rotation);
-				context.fillText(letter.glyph, 0, 0);
-				context.restore();
-			}
-		}
-		texture.needsUpdate = true;
-	});
-
 	onMount(() => {
 		let mounted = true;
-		let texture: CanvasTexture | undefined;
 		const characters = [...new Set(gigs.flatMap((gig) => Array.from(gigLabel(gig))))];
 		const sample = characters.join('');
 		void Promise.allSettled([
@@ -181,17 +153,7 @@
 			document.fonts.load(`700 32px ${ringFont}`, sample)
 		]).then(() => {
 			if (!mounted) return;
-			const canvas = document.createElement('canvas');
-			canvas.width = canvas.height = 2048;
-			const context = canvas.getContext('2d')!;
-			context.font = `32px ${ringFont}`;
-			measuredWidths = Object.fromEntries(
-				characters.map((character) => [character, context.measureText(character).width])
-			);
-			texture = new CanvasTexture(canvas);
-			texture.colorSpace = SRGBColorSpace;
-			texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-			atlas = { context, texture };
+			atlas = createGigRingAtlas(characters, ringFont, renderer.capabilities.getMaxAnisotropy());
 		});
 		const updateNow = () => {
 			now = Date.now();
@@ -200,7 +162,8 @@
 		document.addEventListener('visibilitychange', updateNow);
 		return () => {
 			mounted = false;
-			texture?.dispose();
+			atlas?.regular.dispose();
+			atlas?.bold.dispose();
 			window.clearInterval(timer);
 			document.removeEventListener('visibilitychange', updateNow);
 		};
@@ -211,6 +174,7 @@
 	<T is={spin} name="gig-ring-spin">
 		{#if atlas}
 			{#each ringMeshes as ring (ring.gig.id)}
+				{@const highlighted = hovered === ring.gig.id || (focused && selected?.id === ring.gig.id)}
 				<T.Mesh
 					name={`gig-ring:${ring.gig.id}`}
 					geometry={ring.geometry}
@@ -223,7 +187,8 @@
 					}}
 				>
 					<T.MeshBasicMaterial
-						map={atlas.texture}
+						map={highlighted ? atlas.bold : atlas.regular}
+						color={isUpcomingGig(ring.gig, now) ? '#e22626' : '#171717'}
 						transparent
 						alphaTest={0.02}
 						depthTest

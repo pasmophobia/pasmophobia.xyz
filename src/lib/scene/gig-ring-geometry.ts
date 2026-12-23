@@ -1,4 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
+import type { GigRingAtlas } from './gig-ring-atlas';
 
 export interface RingLetter {
 	glyph: string;
@@ -13,13 +14,16 @@ export function createGigRingGeometry(
 	letters: RingLetter[],
 	fontSize: number,
 	diameter: number,
-	pixelsPerUnit: number
+	pixelsPerUnit: number,
+	atlas: Pick<GigRingAtlas, 'glyphs' | 'glyphSize' | 'width' | 'height'>
 ) {
 	const positions: number[] = [];
 	const uvs: number[] = [];
 	const indices: number[] = [];
+	const texelsPerUnit = atlas.glyphSize / fontSize;
 	for (const letter of letters) {
 		if (!letter.glyph.trim()) continue;
+		const glyph = atlas.glyphs.get(letter.glyph)!;
 		const halfWidth = (letter.width + 2) / 2;
 		const halfHeight = fontSize * 0.68;
 		const cosine = Math.cos(letter.rotation);
@@ -38,7 +42,11 @@ export function createGigRingGeometry(
 				(diameter / 2 - pixelY) / pixelsPerUnit,
 				0
 			);
-			uvs.push(pixelX / diameter, 1 - pixelY / diameter);
+			// The quad rotates in the scene while its glyph stays upright in the atlas.
+			uvs.push(
+				(glyph.x + x * texelsPerUnit) / atlas.width,
+				1 - (glyph.y + y * texelsPerUnit) / atlas.height
+			);
 		}
 		indices.push(start, start + 2, start + 1, start, start + 3, start + 2);
 	}
