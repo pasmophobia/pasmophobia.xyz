@@ -194,6 +194,7 @@
 						depthTest
 						depthWrite
 						side={DoubleSide}
+						forceSinglePass
 						toneMapped={false}
 					/>
 				</T.Mesh>
