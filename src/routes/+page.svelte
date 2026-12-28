@@ -2,7 +2,6 @@
 	import { Canvas } from '@threlte/core';
 	import { scrollY } from 'svelte/reactivity/window';
 	import Scene from '#lib/components/Scene.svelte';
-	import { createRenderer } from '#lib/scene/renderer.ts';
 	import type { PlanetId } from '#lib/data/planets.ts';
 
 	let focused = $state<PlanetId | null>(null);
@@ -59,7 +58,7 @@
 </div>
 
 <div class="scene" class:focused={focused !== null} onfocusin={revealOverviewControl}>
-	<Canvas {createRenderer}>
+	<Canvas>
 		<Scene {focused} {overview} onfocus={(section) => (focused = section)} />
 	</Canvas>
 </div>
