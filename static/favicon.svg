@@ -1,4 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="22.45 38.73 200 200" fill="#fafa54" stroke="#000" stroke-linejoin="round">
-  <path vector-effect="non-scaling-stroke" d="M124 46 189 128 188 152 120 229 54 151 60 126Z"/>
-  <path vector-effect="non-scaling-stroke" fill="none" d="M124 46 188 152 54 151Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-.13 .32 32 32" stroke="#000" stroke-width=".65" stroke-linejoin="round">
+  <path vector-effect="non-scaling-stroke" fill="#f00" d="M9 1 11 15 1 12.5Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#df0000" d="M9 1 15 11.5 11 15Z"/>
+
+  <circle vector-effect="non-scaling-stroke" fill="#0f0" cx="24" cy="8" r="7"/>
+  <ellipse fill="#cfc" stroke="none" cx="21.5" cy="5" rx="2" ry="1" transform="rotate(-35 21.5 5)"/>
+
+  <path vector-effect="non-scaling-stroke" fill="#00f" d="M1 19.5 10 20 10.5 30.5 1.5 30Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#5454ff" d="M1 19.5 5.5 17.5 14.5 18 10 20Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#0000ce" d="M10 20 14.5 18 15 28 10.5 30.5Z"/>
+
+  <path vector-effect="non-scaling-stroke" fill="#ffde29" d="M24 16.5 29.5 23 29.5 25.5 23.5 31 18 25.5 18.5 23Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#fafa54" d="M24 16.5 29.5 25.5 18 25.5Z"/>
 </svg>
